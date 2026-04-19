@@ -1,12 +1,12 @@
 {
-  "name": "ai-skills-toolbox",
+  "name": "ai-astra",
   "version": "0.1.0",
-  "description": "A universal library of AI skills (prompt playbooks + guardrails) for coding assistants. Think npm for AI behavior.",
+  "description": "Ai-Astra — a universal library of AI skills (prompt playbooks + guardrails) that makes coding assistants like Claude, Cursor, and Gemini dramatically more reliable. Think npm for AI behavior.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "ast": "./dist/cli/index.js"
+    "astra": "./dist/cli/index.js"
   },
   "scripts": {
     "build": "tsc",
@@ -21,18 +21,21 @@
   },
   "keywords": [
     "ai",
+    "astra",
     "skills",
     "prompts",
     "claude",
     "cursor",
     "gemini",
-    "reliability"
+    "reliability",
+    "guardrails",
+    "llm"
   ],
   "author": "AClaww",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AClaww/ai-skills-toolbox"
+    "url": "https://github.com/AClaww/ai-astra"
   },
   "engines": {
     "node": ">=18"

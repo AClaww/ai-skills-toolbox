@@ -1,68 +1,78 @@
-# AI Skills Toolbox (AST)
+# Ai-Astra
 
-> **npm for AI behavior** — a universal, installable library of AI "skills" (prompt playbooks + guardrails) that dramatically improves the reliability of coding assistants like Claude, Cursor, and Gemini.
+> **The reliability layer for AI coding.** A universal, installable library of AI "skills" (prompt playbooks + guardrails) that makes Claude, Cursor, and Gemini dramatically more predictable, honest, and useful. Think **npm for AI behavior**.
 
-[![npm version](https://img.shields.io/npm/v/ai-skills-toolbox)](https://npmjs.com/package/ai-skills-toolbox)
-[![CI](https://github.com/AClaww/ai-skills-toolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/AClaww/ai-skills-toolbox/actions)
+[![npm version](https://img.shields.io/npm/v/ai-astra)](https://npmjs.com/package/ai-astra)
+[![CI](https://github.com/AClaww/ai-astra/actions/workflows/ci.yml/badge.svg)](https://github.com/AClaww/ai-astra/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
 
-## The Problem
+## Why Ai-Astra exists (and why you should care)
 
-AI coding assistants are powerful but unreliable. They:
-- **Hallucinate** facts, APIs, and function signatures
-- **Jump to conclusions** without showing their reasoning
-- **Ignore edge cases** because no one told them to look
-- **Drift** from your intent over long conversations
+AI coding assistants are powerful — and the single biggest reason teams don't trust them is **inconsistent behavior**. The same prompt gives a great answer today and a hallucinated one tomorrow. The model invents APIs. It jumps to a fix without a diagnosis. It claims "done" when the code doesn't compile. It forgets the edge cases because no one told it to check.
 
-The root cause isn't the model — it's the lack of structure.
+The problem isn't the model. The problem is that **every developer writes their own ad-hoc prompts from scratch, every time**. There is no shared, versioned, testable standard for how an AI should think about a React infinite loop, or a slow SQL query, or a JWT auth flow.
 
-## The Solution
+Ai-Astra fixes that. It's a library of **20+ battle-ready skills** — each one a structured instruction bundle with explicit steps, hard constraints, and self-check questions the AI must answer before responding. Install it in 10 seconds with `npx ai-astra init`, and your AI assistant starts acting like a disciplined senior engineer instead of an overconfident intern.
 
-AST provides a **reliability layer** between you and your AI assistant. Each skill is a structured instruction bundle that forces the AI to:
+## How this makes the world of AI better
 
-- Think in explicit steps
-- List and test assumptions
-- Validate its own output
-- Admit uncertainty rather than fabricate
+1. **It kills hallucinations at the source.** Every skill ships with `constraints` like *"Never invent an API — cite the file and line or say you don't know"* and `self_check` questions like *"Can I point to the exact source of this claim?"* Models don't drift because the guardrails are in the prompt, not a vibe.
 
-Think of it as: **if ESLint caught AI behavior problems, it would run skills.**
+2. **It turns prompt engineering into a shared, versioned asset.** Your best prompt for debugging React loops shouldn't live in one person's Notion. In Ai-Astra it's a JSON file with a version number, tests, and a PR history. The whole team — and the whole community — benefits from every improvement.
 
----
+3. **It works across every major AI tool.** One skill definition → three optimized outputs: XML-tagged system prompts for Claude, `.mdc` rules for Cursor, numbered instruction blocks for Gemini. Switch tools without rewriting your prompt library.
 
-## Quick Start
+4. **It composes.** Individual skills handle one task well. **Bundles** give you a curated set for your role (frontend, backend, DevOps, AI-agent-builder). **Workflows** chain skills into multi-step pipelines (`ship-feature`, `fix-bug`, `security-review`) where each step's output feeds the next — giving you deterministic, end-to-end AI playbooks instead of one-shot prompts.
 
-```bash
-# Install in your project (Cursor by default)
-npx ai-skills-toolbox init --cursor
+5. **It's honest about uncertainty.** Every skill forces the model to flag assumptions, admit when it doesn't have enough context, and ask for clarification rather than fabricate. That single discipline shift is what separates AI tools that ship production code from ones that create bugs.
 
-# Or set up for Claude Code
-npx ai-skills-toolbox init --claude
+6. **It's open, extensible, and owns no lock-in.** MIT licensed. Skills are plain JSON. Write your own in 5 minutes, validate with `astra validate`, and contribute back. No SaaS, no account, no telemetry.
 
-# Or all at once
-npx ai-skills-toolbox init --all
-```
+## Key features at a glance
 
-This creates a `.ast/` directory with skills installed and configures your AI tool.
+| Feature | What it does for you |
+|---|---|
+| **20 curated skills** across 6 categories | Anti-hallucination, structured reasoning, verification loops, React/CSS/a11y debugging, API/SQL/auth design, Docker/CI-CD/monitoring, root-cause analysis, prompt-injection defense, bias detection |
+| **5 role-based bundles** | One command installs a complete, coherent toolkit for frontend, backend, DevOps, AI-agent builders, or full-stack work |
+| **3 multi-step workflows** | `ship-feature`, `fix-bug`, `security-review` — chained skill pipelines with automatic output piping between steps |
+| **3 tool adapters** | Same skill, three tool-native formats: Claude (XML), Cursor (MDC), Gemini (structured prompts) |
+| **Full CLI** (`astra`) | `init`, `list`, `search`, `info`, `run`, `validate`, `workflow` — everything is one command |
+| **TypeScript SDK** | `runSkill()`, `searchSkills()`, `loadBundle()`, `runWorkflow()` for programmatic use inside your own agents |
+| **Self-check enforcement** | Every skill forces the model to answer 2–4 verification questions before finalizing output |
+| **Input schema validation** | Skills declare required inputs; the engine rejects malformed calls at the boundary instead of letting the model hallucinate |
+| **Version-pinned & testable** | Semver on every skill, CI-gated schema validation on every PR, Vitest coverage of the full registry/bundle/workflow/adapter surface |
+| **Zero lock-in** | Pure JSON + TypeScript, MIT license, no SaaS backend, no account, no telemetry |
 
----
-
-## CLI Commands
+## Quick start
 
 ```bash
-ast list                          # Browse all 20+ skills by category
-ast list --bundles                # Show role-based skill bundles
-ast list --workflows              # Show multi-step workflows
-ast search "react debugging"      # Find relevant skills
-ast info core.thinking.structured-reasoning   # Full skill details
-ast run debugging.root-cause-analysis         # Generate a formatted prompt
-ast run backend.api-design --adapter cursor   # For Cursor
-ast validate ./my-skill.json      # Validate a custom skill
-ast workflow fix-bug              # Run a multi-step workflow
+# Install for Cursor (default)
+npx ai-astra init --cursor
+
+# Or Claude Code
+npx ai-astra init --claude
+
+# Or all three at once
+npx ai-astra init --all
 ```
 
----
+This creates a `.astra/` directory with skills installed and wires your AI tool to use them.
+
+## CLI
+
+```bash
+astra list                                          # Browse all 20+ skills
+astra list --bundles                                # Show role-based bundles
+astra list --workflows                              # Show multi-step workflows
+astra search "react debugging"                      # Find relevant skills
+astra info core.thinking.structured-reasoning       # Full skill details
+astra run debugging.root-cause-analysis             # Generate a prompt
+astra run backend.api-design --adapter cursor       # Target a specific tool
+astra validate ./my-skill.json                      # Validate a custom skill
+astra workflow fix-bug                              # Run a multi-step workflow
+```
 
 ## Skills (20 included)
 
@@ -102,7 +112,7 @@ ast workflow fix-bug              # Run a multi-step workflow
 | Skill | What it does |
 |-------|-------------|
 | `debugging.root-cause-analysis` | Reproduce → isolate → identify → fix methodology |
-| `debugging.performance-profiling` | Measure-first profiling approach to find real bottlenecks |
+| `debugging.performance-profiling` | Measure-first profiling to find real bottlenecks |
 
 ### AI Safety
 | Skill | What it does |
@@ -110,72 +120,49 @@ ast workflow fix-bug              # Run a multi-step workflow
 | `ai-safety.prompt-injection-guard` | Detects direct and indirect injection vectors |
 | `ai-safety.bias-detection` | Audits AI outputs for demographic bias and harm potential |
 
----
-
-## Bundles (Role-Based Packs)
-
-Install a pre-curated set of skills for your role:
+## Bundles
 
 ```bash
-ast list --bundles
+astra list --bundles
 ```
 
-| Bundle | Skills |
+| Bundle | Scope |
 |--------|--------|
 | `frontend-engineer` | React debugging, CSS, accessibility, component architecture |
 | `backend-engineer` | API design, SQL, auth, error handling |
 | `devops-engineer` | Docker, CI/CD, env config, monitoring |
 | `ai-agent-builder` | Anti-hallucination, safety, structured reasoning |
-| `full-stack` | All of the above, curated for full-stack work |
+| `full-stack` | Curated cross-section for full-stack work |
 
----
-
-## Workflows (Multi-Step Pipelines)
-
-Workflows chain multiple skills together:
+## Workflows
 
 ```bash
-ast workflow fix-bug
-ast workflow ship-feature
-ast workflow security-review
+astra workflow fix-bug
+astra workflow ship-feature
+astra workflow security-review
 ```
 
 | Workflow | Steps |
 |----------|-------|
 | `fix-bug` | Root cause analysis → Fix planning → Verification |
-| `ship-feature` | Requirements analysis → API design → Error handling → Verification |
+| `ship-feature` | Requirements → API design → Error handling → Verification |
 | `security-review` | Auth review → Injection audit → Findings verification |
-
----
 
 ## Adapters
 
-Skills are formatted differently for each tool:
+Same skill, three tool-native outputs:
 
-### Claude
+- **Claude** — XML-structured system prompts for long-context understanding
+- **Cursor** — `.mdc` rule files with frontmatter for `.cursor/rules/`
+- **Gemini** — Numbered structured prompts optimized for instruction-following
+
 ```bash
-ast init --claude
-ast run debugging.root-cause-analysis --adapter claude
+astra run debugging.root-cause-analysis --adapter claude
+astra run debugging.root-cause-analysis --adapter cursor
+astra run debugging.root-cause-analysis --adapter gemini
 ```
-Outputs an XML-structured system prompt optimized for Claude's long-context understanding.
 
-### Cursor
-```bash
-ast init --cursor
-ast run debugging.root-cause-analysis --adapter cursor
-```
-Outputs `.mdc` rule files for `.cursor/rules/` with frontmatter and markdown formatting.
-
-### Gemini
-```bash
-ast init --gemini
-ast run debugging.root-cause-analysis --adapter gemini
-```
-Outputs numbered structured prompts optimized for Gemini's instruction-following format.
-
----
-
-## Skill Format
+## Skill format
 
 Every skill is a strict JSON schema:
 
@@ -207,43 +194,32 @@ Every skill is a strict JSON schema:
 }
 ```
 
----
-
-## Creating Custom Skills
+## Creating custom skills
 
 ```bash
-# Copy an existing skill as a template
-cp .ast/skills/core/anti-hallucination.json ./my-custom-skill.json
-
-# Edit it, then validate
-ast validate ./my-custom-skill.json
-
-# Install it
-cp ./my-custom-skill.json .ast/skills/core/
+cp .astra/skills/core/anti-hallucination.json ./my-custom-skill.json
+# edit it, then:
+astra validate ./my-custom-skill.json
+cp ./my-custom-skill.json .astra/skills/core/
 ```
 
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for skill quality guidelines.
 
----
+## Why this actually works
 
-## Why This Works
-
-| Problem | AST Solution |
+| Problem with raw AI assistants | Ai-Astra solution |
 |---------|-------------|
-| Hallucinations | `constraints` + source citation requirements |
+| Hallucinations | `constraints` + source-citation requirements |
 | Weak reasoning | Step-by-step `instructions` with explicit structure |
 | Overconfidence | `self_check` questions before responding |
-| Context drift | Structured workflows with input mapping |
-| Inconsistency | Reusable, versioned skill definitions |
-
----
+| Context drift | Structured workflows with input mapping between steps |
+| Inconsistency across team / tool | Reusable, versioned, tool-adapter-aware definitions |
 
 ## Programmatic API
 
 ```typescript
-import { runSkill, searchSkills, loadBundle } from 'ai-skills-toolbox';
+import { runSkill, searchSkills, loadBundle } from 'ai-astra';
 
-// Generate a prompt for a skill
 const result = await runSkill('debugging.root-cause-analysis', {
   bug_description: 'User login fails after 5 minutes',
   expected: 'User stays logged in for the session duration'
@@ -252,25 +228,28 @@ const result = await runSkill('debugging.root-cause-analysis', {
 console.log(result.output);     // Formatted prompt
 console.log(result.validation); // Self-check questions
 
-// Search for relevant skills
 const skills = await searchSkills('performance optimization');
-
-// Load a bundle
 const { bundle, skills: bundleSkills } = await loadBundle('backend-engineer');
 ```
 
----
+## Honest disclosure (what this is NOT, yet)
+
+So the repo can sell itself without overselling:
+
+- **v0.1 — ships 20 high-quality skills, not 1000.** Depth over breadth on launch. The roadmap is community-driven from here.
+- **No independent benchmarks yet.** The reliability claims are based on the structural discipline skills enforce (explicit steps, constraints, self-checks). Formal A/B evaluation vs. raw prompts is planned but not yet published.
+- **Brand new project.** No Fortune-500 logos on the README. What it does have: a clean schema, passing CI, full test coverage on the core registry/engine/adapter surface, and an MIT license.
+
+If any of those matter to you, the code is auditable in an afternoon.
 
 ## Roadmap
 
-- [ ] 1000+ skills across all categories
-- [ ] Skill marketplace (community contributions)
+- [ ] Community skill marketplace
 - [ ] VS Code extension
-- [ ] Web catalog at ast.dev
-- [ ] AI-powered skill recommendations
+- [ ] Web catalog
+- [ ] Published A/B eval (skill vs. raw prompt)
 - [ ] Auto-learning skills from your codebase patterns
-
----
+- [ ] 100+ skills via community contribution
 
 ## Contributing
 

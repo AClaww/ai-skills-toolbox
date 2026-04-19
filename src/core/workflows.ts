@@ -21,7 +21,7 @@ export async function loadWorkflow(workflowId: string): Promise<Workflow> {
 
   if (!existsSync(filePath)) {
     throw new Error(
-      `Workflow not found: "${workflowId}". Run "ast list --workflows" to see available workflows.`,
+      `Workflow not found: "${workflowId}". Run "astra list --workflows" to see available workflows.`,
     );
   }
 

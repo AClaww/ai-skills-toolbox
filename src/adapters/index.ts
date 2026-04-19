@@ -46,15 +46,15 @@ function formatForClaude(skill: Skill, input: Record<string, unknown>): string {
 
 async function installClaude(projectDir: string): Promise<void> {
   const claudeMdPath = join(projectDir, 'CLAUDE.md');
-  const astNotice = `\n\n## AI Skills Toolbox\n\nThis project uses [AI Skills Toolbox](https://github.com/AClaww/ai-skills-toolbox). Skills are in \`.ast/skills/\`.\nRun \`ast list\` to see available skills. Run \`ast run <skill-id>\` to get a formatted prompt.\n`;
+  const astraNotice = `\n\n## Ai-Astra\n\nThis project uses [Ai-Astra](https://github.com/AClaww/ai-astra). Skills are in \`.astra/skills/\`.\nRun \`astra list\` to see available skills. Run \`astra run <skill-id>\` to get a formatted prompt.\n`;
 
   if (existsSync(claudeMdPath)) {
     const existing = await readFile(claudeMdPath, 'utf-8');
-    if (!existing.includes('AI Skills Toolbox')) {
-      await appendFile(claudeMdPath, astNotice);
+    if (!existing.includes('Ai-Astra')) {
+      await appendFile(claudeMdPath, astraNotice);
     }
   } else {
-    await writeFile(claudeMdPath, `# CLAUDE.md${astNotice}`);
+    await writeFile(claudeMdPath, `# CLAUDE.md${astraNotice}`);
   }
 
   const claudeDir = join(projectDir, '.claude');
@@ -119,18 +119,18 @@ async function installCursor(projectDir: string): Promise<void> {
     await mkdir(rulesDir, { recursive: true });
   }
 
-  // Write a starter meta-rule pointing to AST skills
+  // Write a starter meta-rule pointing to Ai-Astra skills
   const metaRule = `---
-description: AI Skills Toolbox integration — structured skills for reliable AI coding
+description: Ai-Astra integration — structured skills for reliable AI coding
 alwaysApply: true
 ---
 
-# AI Skills Toolbox
+# Ai-Astra
 
-This project uses [AI Skills Toolbox](https://github.com/AClaww/ai-skills-toolbox) for structured AI reliability.
+This project uses [Ai-Astra](https://github.com/AClaww/ai-astra) for structured AI reliability.
 
-Skills are installed in \`.ast/skills/\`. Run \`ast list\` to see all available skills.
-Run \`ast run <skill-id> --adapter cursor\` to get a skill formatted for Cursor rules.
+Skills are installed in \`.astra/skills/\`. Run \`astra list\` to see all available skills.
+Run \`astra run <skill-id> --adapter cursor\` to get a skill formatted for Cursor rules.
 
 ## Active Skill Categories
 - **core** — anti-hallucination, structured reasoning, verification loops
@@ -141,7 +141,7 @@ Run \`ast run <skill-id> --adapter cursor\` to get a skill formatted for Cursor 
 - **ai-safety** — prompt injection guards, bias detection
 `;
 
-  await writeFile(join(rulesDir, 'ast-skills.mdc'), metaRule);
+  await writeFile(join(rulesDir, 'astra-skills.mdc'), metaRule);
 }
 
 // ─── Gemini Adapter ───────────────────────────────────────────────────────────
@@ -198,10 +198,10 @@ async function installGemini(projectDir: string): Promise<void> {
     await mkdir(geminiDir, { recursive: true });
   }
 
-  const systemMd = `# Gemini System Instructions — AI Skills Toolbox
+  const systemMd = `# Gemini System Instructions — Ai-Astra
 
-This project uses [AI Skills Toolbox](https://github.com/AClaww/ai-skills-toolbox).
-Skills are in \`.ast/skills/\`. Run \`ast run <skill-id> --adapter gemini\` to get a formatted prompt.
+This project uses [Ai-Astra](https://github.com/AClaww/ai-astra).
+Skills are in \`.astra/skills/\`. Run \`astra run <skill-id> --adapter gemini\` to get a formatted prompt.
 `;
   await writeFile(join(geminiDir, 'system.md'), systemMd);
 }

@@ -26,36 +26,36 @@ function getVersion(): string {
 const program = new Command();
 
 program
-  .name('ast')
-  .description(chalk.bold('AI Skills Toolbox') + ' — npm for AI behavior')
+  .name('astra')
+  .description(chalk.bold('Ai-Astra') + ' — npm for AI behavior')
   .version(getVersion());
 
 // ─── init ─────────────────────────────────────────────────────────────────────
 
 program
   .command('init')
-  .description('Initialize AI Skills Toolbox in the current project')
+  .description('Initialize Ai-Astra in the current project')
   .option('--claude', 'Set up Claude (CLAUDE.md) adapter')
   .option('--cursor', 'Set up Cursor (.cursor/rules/) adapter')
   .option('--gemini', 'Set up Gemini (.gemini/) adapter')
   .option('--all', 'Set up all adapters')
   .action(async (options: { claude?: boolean; cursor?: boolean; gemini?: boolean; all?: boolean }) => {
-    const spinner = ora('Initializing AI Skills Toolbox...').start();
+    const spinner = ora('Initializing Ai-Astra...').start();
 
     try {
       const projectDir = process.cwd();
-      const astDir = join(projectDir, '.ast');
+      const astraDir = join(projectDir, '.astra');
 
       // Create directory structure
       for (const sub of ['', 'skills', 'bundles', 'workflows']) {
-        const dir = join(astDir, sub);
+        const dir = join(astraDir, sub);
         if (!existsSync(dir)) await mkdir(dir, { recursive: true });
       }
 
       // Copy bundled skills into project
       const sourceSkills = getSkillsDir();
       if (existsSync(sourceSkills)) {
-        await cp(sourceSkills, join(astDir, 'skills'), { recursive: true });
+        await cp(sourceSkills, join(astraDir, 'skills'), { recursive: true });
       }
 
       // Write config
@@ -69,8 +69,8 @@ program
       }
 
       await writeFile(
-        join(astDir, 'config.json'),
-        JSON.stringify({ adapter: adaptersToUse.join(','), skillsDir: '.ast/skills', version: getVersion() }, null, 2),
+        join(astraDir, 'config.json'),
+        JSON.stringify({ adapter: adaptersToUse.join(','), skillsDir: '.astra/skills', version: getVersion() }, null, 2),
       );
 
       spinner.succeed('Project structure created');
@@ -83,16 +83,16 @@ program
       }
 
       console.log('');
-      console.log(chalk.bold.green('✓ AI Skills Toolbox initialized!'));
+      console.log(chalk.bold.green('✓ Ai-Astra initialized!'));
       console.log('');
-      console.log(`  ${chalk.dim('Skills:')}    ${chalk.yellow('.ast/skills/')}`);
+      console.log(`  ${chalk.dim('Skills:')}    ${chalk.yellow('.astra/skills/')}`);
       console.log(`  ${chalk.dim('Adapters:')}  ${chalk.yellow(adaptersToUse.join(', '))}`);
       console.log('');
       console.log(`  ${chalk.dim('Next steps:')}`);
-      console.log(`    ${chalk.cyan('ast list')}              — see all skills`);
-      console.log(`    ${chalk.cyan('ast search <query>')}    — find a skill`);
-      console.log(`    ${chalk.cyan('ast info <skill-id>')}   — view skill details`);
-      console.log(`    ${chalk.cyan('ast run <skill-id>')}    — generate a prompt`);
+      console.log(`    ${chalk.cyan('astra list')}              — see all skills`);
+      console.log(`    ${chalk.cyan('astra search <query>')}    — find a skill`);
+      console.log(`    ${chalk.cyan('astra info <skill-id>')}   — view skill details`);
+      console.log(`    ${chalk.cyan('astra run <skill-id>')}    — generate a prompt`);
     } catch (err) {
       spinner.fail('Initialization failed');
       console.error(chalk.red(String(err)));
@@ -152,7 +152,7 @@ program
         byCategory.get(cat)!.push(skill);
       }
 
-      console.log(chalk.bold(`\n  AI Skills Toolbox — ${skills.length} skills\n`));
+      console.log(chalk.bold(`\n  Ai-Astra — ${skills.length} skills\n`));
       for (const [cat, catSkills] of byCategory) {
         console.log(chalk.bold.yellow(`  ${cat.toUpperCase()}`));
         for (const skill of catSkills) {
@@ -164,8 +164,8 @@ program
         }
       }
 
-      console.log(`  ${chalk.dim('Run')} ${chalk.cyan('ast info <skill-id>')} ${chalk.dim('for full details.')}`);
-      console.log(`  ${chalk.dim('Run')} ${chalk.cyan('ast list --bundles')} ${chalk.dim('to see role bundles.')}`);
+      console.log(`  ${chalk.dim('Run')} ${chalk.cyan('astra info <skill-id>')} ${chalk.dim('for full details.')}`);
+      console.log(`  ${chalk.dim('Run')} ${chalk.cyan('astra list --bundles')} ${chalk.dim('to see role bundles.')}`);
       console.log('');
     } catch (err) {
       console.error(chalk.red(String(err)));
@@ -189,7 +189,7 @@ program
 
       if (results.length === 0) {
         console.log(chalk.yellow(`\n  No skills found for "${query}"\n`));
-        console.log(`  Try: ${chalk.cyan('ast list')} to browse all skills`);
+        console.log(`  Try: ${chalk.cyan('astra list')} to browse all skills`);
         return;
       }
 
@@ -203,7 +203,7 @@ program
         console.log(`  ${skill.tags.map((t) => chalk.dim(`#${t}`)).join(' ')}`);
         console.log('');
       }
-      console.log(`  ${chalk.dim('Run')} ${chalk.cyan('ast info <skill-id>')} ${chalk.dim('for full details')}`);
+      console.log(`  ${chalk.dim('Run')} ${chalk.cyan('astra info <skill-id>')} ${chalk.dim('for full details')}`);
       console.log('');
     } catch (err) {
       console.error(chalk.red(String(err)));
@@ -259,7 +259,7 @@ program
       }
 
       console.log(
-        `  ${chalk.dim('Run')} ${chalk.cyan(`ast run ${skillId}`)} ${chalk.dim('to generate a prompt for this skill')}`,
+        `  ${chalk.dim('Run')} ${chalk.cyan(`astra run ${skillId}`)} ${chalk.dim('to generate a prompt for this skill')}`,
       );
       console.log('');
     } catch (err) {
@@ -327,7 +327,7 @@ program
 
 program
   .command('validate <path>')
-  .description('Validate a skill JSON file against the AST schema')
+  .description('Validate a skill JSON file against the Ai-Astra schema')
   .action(async (filePath: string) => {
     try {
       const absPath = resolve(filePath);

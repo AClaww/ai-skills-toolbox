@@ -1,4 +1,4 @@
-# Contributing to AI Skills Toolbox
+# Contributing to Ai-Astra
 
 Thanks for your interest in contributing! Here's how to get started.
 

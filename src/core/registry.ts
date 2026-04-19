@@ -48,7 +48,7 @@ export async function loadSkill(id: string): Promise<Skill> {
   if (match) return match;
 
   throw new Error(
-    `Skill not found: "${id}". Run "ast list" to see available skills.`,
+    `Skill not found: "${id}". Run "astra list" to see available skills.`,
   );
 }
 

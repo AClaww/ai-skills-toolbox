@@ -19,7 +19,7 @@ export async function loadBundle(bundleId: string): Promise<{ bundle: Bundle; sk
   const filePath = join(bundlesDir, `${bundleId}.json`);
 
   if (!existsSync(filePath)) {
-    throw new Error(`Bundle not found: "${bundleId}". Run "ast list --bundles" to see available bundles.`);
+    throw new Error(`Bundle not found: "${bundleId}". Run "astra list --bundles" to see available bundles.`);
   }
 
   const raw = await readFile(filePath, 'utf-8');

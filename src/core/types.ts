@@ -72,7 +72,7 @@ export interface AdapterConfig {
   install: (skillsDir: string) => Promise<void>;
 }
 
-export interface ASTConfig {
+export interface AstraConfig {
   adapter: 'claude' | 'cursor' | 'gemini' | 'all';
   skillsDir: string;
   registryUrl?: string;

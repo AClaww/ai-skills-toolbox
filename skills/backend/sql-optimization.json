@@ -1,0 +1,53 @@
+{
+  "id": "backend.sql-optimization",
+  "name": "SQL Query Optimizer",
+  "description": "Analyzes slow SQL queries to identify missing indexes, N+1 patterns, unnecessary full scans, and suboptimal join strategies — then produces optimized rewrites with explanations.",
+  "category": "backend",
+  "tags": ["sql", "performance", "indexing", "query", "database", "optimization"],
+  "input_schema": {
+    "query": {
+      "type": "string",
+      "description": "The SQL query to optimize",
+      "required": true
+    },
+    "schema": {
+      "type": "string",
+      "description": "Relevant table schemas (CREATE TABLE statements or column descriptions)",
+      "required": false
+    },
+    "explain": {
+      "type": "string",
+      "description": "EXPLAIN or EXPLAIN ANALYZE output from the database",
+      "required": false
+    },
+    "slow_ms": {
+      "type": "number",
+      "description": "Current query execution time in milliseconds",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Parse the query structure. Identify: tables being accessed, join conditions, WHERE clause predicates, ORDER BY columns, GROUP BY expressions, and any subqueries or CTEs.",
+    "Step 2: Check for full table scans. Every WHERE clause column that filters large tables should have an index. If EXPLAIN shows 'Seq Scan' on a large table, that is the problem. Identify which columns need indexes.",
+    "Step 3: Analyze join strategy. Are joins on indexed foreign keys? Are you joining on non-indexed columns? Is the join order optimal (filter to the smallest dataset first)? Are there implicit cross-joins from a missing JOIN condition?",
+    "Step 4: Look for N+1 patterns in application code queries: a loop calling a query per row instead of a single JOIN or WHERE IN clause.",
+    "Step 5: Check SELECT clause. Is SELECT * being used? Identify which columns are actually needed and suggest SELECT only those columns (reduces I/O, enables index-only scans).",
+    "Step 6: Analyze subqueries. Correlated subqueries that run once per row should be rewritten as JOINs or CTEs. EXISTS is usually faster than IN for large subquery results.",
+    "Step 7: Propose the optimized query and any required indexes as CREATE INDEX statements. Quantify expected improvement where possible (e.g. 'this index should reduce this query from O(n) to O(log n)')."
+  ],
+  "constraints": [
+    "Never suggest adding an index without explaining the write-performance tradeoff it introduces",
+    "Do not rewrite a query in a way that changes its results — correctness over performance",
+    "If the EXPLAIN output is not provided, state your analysis is hypothetical and should be verified with EXPLAIN ANALYZE",
+    "Flag queries where the schema is insufficient to make a confident recommendation"
+  ],
+  "output_format": "Optimized query + required CREATE INDEX statements + explanation of each change + estimated impact",
+  "self_check": [
+    "Does my optimized query return identical results to the original?",
+    "Have I considered the write-performance cost of any indexes I'm adding?",
+    "Am I analyzing the actual bottleneck or guessing without EXPLAIN output?",
+    "Have I addressed the root cause or just rewritten the query superficially?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "full-stack",
+  "name": "Full Stack Developer",
+  "description": "Complete skill set for full-stack development — core reliability skills plus frontend, backend, and debugging.",
+  "skills": [
+    "core.reliability.anti-hallucination",
+    "core.thinking.structured-reasoning",
+    "core.quality.verification-loop",
+    "frontend.debug-react-infinite-loop",
+    "frontend.component-refactor",
+    "backend.api-design",
+    "backend.error-handling",
+    "debugging.root-cause-analysis",
+    "debugging.performance-profiling"
+  ],
+  "tags": ["fullstack", "frontend", "backend", "debugging", "reliability"]
+}

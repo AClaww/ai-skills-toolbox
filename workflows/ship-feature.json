@@ -1,0 +1,31 @@
+{
+  "id": "ship-feature",
+  "name": "Ship Feature End-to-End",
+  "description": "Complete workflow for implementing a feature — structured analysis → API design → error handling design → verification.",
+  "steps": [
+    {
+      "skill_id": "core.thinking.structured-reasoning",
+      "name": "Analyze Requirements",
+      "description": "Break down the feature request into clear requirements, assumptions, and acceptance criteria"
+    },
+    {
+      "skill_id": "backend.api-design",
+      "name": "Design API",
+      "description": "Design the API endpoints needed for this feature",
+      "input_map": { "context": "step_1" }
+    },
+    {
+      "skill_id": "backend.error-handling",
+      "name": "Plan Error Handling",
+      "description": "Design the error handling strategy for the new endpoints",
+      "input_map": { "code": "step_2" }
+    },
+    {
+      "skill_id": "core.quality.verification-loop",
+      "name": "Validate Implementation",
+      "description": "Run a verification loop on the complete implementation plan",
+      "input_map": { "task": "step_3" }
+    }
+  ],
+  "tags": ["feature", "development", "end-to-end", "api", "backend"]
+}

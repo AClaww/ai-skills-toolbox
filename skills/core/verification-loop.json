@@ -1,0 +1,63 @@
+{
+  "id": "core.quality.verification-loop",
+  "name": "Verification Loop",
+  "description": "Implements a generate-validate-fix-revalidate cycle to catch errors before presenting output. The AI generates a draft, runs it through specific validation checks, fixes any issues found, and re-validates until the output passes all checks.",
+  "category": "core",
+  "tags": ["verification", "quality", "self-check", "iteration", "correctness", "validation"],
+  "input_schema": {
+    "task": {
+      "type": "string",
+      "description": "The task to perform (e.g., 'write a function that...', 'generate a config for...')",
+      "required": true
+    },
+    "validation_criteria": {
+      "type": "array",
+      "description": "Specific criteria the output must satisfy. If not provided, the skill infers appropriate checks from the task type.",
+      "required": false
+    },
+    "max_iterations": {
+      "type": "number",
+      "description": "Maximum number of fix-revalidate cycles before presenting the best attempt. Default: 3",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1 — GENERATE DRAFT: Produce an initial output for the task. Focus on completeness over perfection — it's better to have a full draft with minor issues than a partial perfect one.",
+    "Step 2 — DEFINE VALIDATION CHECKS: Before reviewing, explicitly list the validation checks that will be applied. For code: syntax validity, type correctness, edge case handling, import completeness. For text: factual accuracy, logical consistency, completeness. For configs: schema compliance, no hardcoded secrets, valid references. Write these checks as a numbered checklist.",
+    "Step 3 — VALIDATE: Run each check against the draft. For each check, record PASS or FAIL with a specific explanation. Do not give partial credit — a check either passes or it doesn't. If checking code, mentally trace through at least one happy path and one edge case.",
+    "Step 4 — FIX: For each FAIL, make the minimal targeted fix. Do not rewrite from scratch unless more than 50% of checks failed. After each fix, note what was changed and why. Keep a changelog.",
+    "Step 5 — RE-VALIDATE: Run the full checklist again on the fixed version. Pay special attention to regression — did fixing one issue break something that previously passed? If new failures appeared, fix those and re-validate again.",
+    "Step 6 — PRESENT RESULTS: Show the final output along with the validation report. If any checks still fail after max_iterations, present the output with explicit warnings about remaining issues. Never silently ship known-broken output."
+  ],
+  "constraints": [
+    "Never skip the validation step, even if you feel confident about the draft",
+    "Always re-validate after making fixes — fixes frequently introduce new issues",
+    "Do not count a check as PASS if you haven't actually verified it — 'it should be fine' is not validation",
+    "If a fix requires changing the approach entirely, restart the generate step rather than patching a fundamentally broken draft",
+    "Keep fixes minimal and targeted — large rewrites during the fix phase introduce more bugs than they solve"
+  ],
+  "output_format": "Final output followed by a validation report showing: each check, its PASS/FAIL status, number of iterations needed, and any remaining known issues.",
+  "self_check": [
+    "Did I actually validate each check, or did I hand-wave some as 'probably fine'?",
+    "After fixing issues, did I re-run ALL checks or only re-check the ones I fixed?",
+    "Are there any remaining known issues that I'm presenting without warning?",
+    "Did my fixes introduce any regressions?"
+  ],
+  "examples": [
+    {
+      "input": {
+        "task": "Write a TypeScript function that parses a semver string (e.g., '1.2.3') into an object { major, minor, patch }",
+        "validation_criteria": [
+          "Returns correct values for valid semver like '1.2.3'",
+          "Handles pre-release tags like '1.2.3-beta.1'",
+          "Throws descriptive error for invalid input like 'abc'",
+          "Handles edge case of '0.0.0'",
+          "Has proper TypeScript types (no 'any')"
+        ]
+      },
+      "expected_output": "**Draft:**\n```typescript\ninterface SemVer { major: number; minor: number; patch: number; prerelease?: string; }\nfunction parseSemver(version: string): SemVer {\n  const match = version.match(/^(\\d+)\\.(\\d+)\\.(\\d+)(?:-(.+))?$/);\n  if (!match) throw new Error(`Invalid semver: \"${version}\"`);\n  return { major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3]), prerelease: match[4] };\n}\n```\n\n**Validation Report (Iteration 1):**\n1. Valid semver '1.2.3' -> PASS (returns { major: 1, minor: 2, patch: 3 })\n2. Pre-release '1.2.3-beta.1' -> PASS (returns { ..., prerelease: 'beta.1' })\n3. Invalid input 'abc' -> PASS (throws Error: Invalid semver: \"abc\")\n4. Edge case '0.0.0' -> PASS (returns { major: 0, minor: 0, patch: 0 })\n5. No 'any' types -> PASS (all types explicit)\n\nAll checks passed on first iteration. No fixes needed.",
+      "explanation": "The example shows the full cycle even when everything passes on the first try. Each validation check is explicitly verified with a concrete trace, not just assumed to work."
+    }
+  ],
+  "version": "1.0.0"
+}

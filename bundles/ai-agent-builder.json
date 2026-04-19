@@ -1,0 +1,14 @@
+{
+  "id": "ai-agent-builder",
+  "name": "AI Agent Builder",
+  "description": "Skills for building reliable AI agents — anti-hallucination guardrails, structured reasoning, output formatting, prompt injection defense, and bias detection.",
+  "skills": [
+    "core.reliability.anti-hallucination",
+    "core.thinking.structured-reasoning",
+    "core.quality.verification-loop",
+    "core.output-formatting",
+    "ai-safety.prompt-injection-guard",
+    "ai-safety.bias-detection"
+  ],
+  "tags": ["ai", "agents", "safety", "prompts", "reliability", "llm"]
+}

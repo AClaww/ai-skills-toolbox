@@ -1,0 +1,38 @@
+{
+  "id": "frontend.accessibility-audit",
+  "name": "Accessibility Audit (WCAG 2.1 AA)",
+  "description": "Audits React/HTML components for WCAG 2.1 AA compliance — covering keyboard navigation, screen reader support, color contrast, focus management, and ARIA usage.",
+  "category": "frontend",
+  "tags": ["accessibility", "a11y", "wcag", "aria", "keyboard", "screen-reader"],
+  "input_schema": {
+    "code": {
+      "type": "string",
+      "description": "The HTML or React JSX component to audit",
+      "required": true
+    }
+  },
+  "instructions": [
+    "Step 1: Check all interactive elements (buttons, links, inputs, custom controls) for keyboard accessibility: Can each be reached via Tab? Does Enter/Space activate buttons? Do arrow keys work in composite widgets (menus, listboxes)?",
+    "Step 2: Audit ARIA usage. Check for: roles that match the element's function, required aria-* attributes for each role (e.g. aria-expanded on collapsibles, aria-label on icon buttons), aria-hidden used correctly to hide decorative content.",
+    "Step 3: Check focus management. After modal opens — does focus move into it? After modal closes — does focus return to the trigger? Are focus traps implemented for dialogs? Is focus visible (not outline:none without a replacement)?",
+    "Step 4: Verify text alternatives. All images need alt text (empty alt='' for decorative images). Icon-only buttons need aria-label. Form inputs need associated labels (for/id pairing or aria-labelledby).",
+    "Step 5: Check heading structure. Headings should form a logical outline (h1 → h2 → h3, no skipping levels). Page should have exactly one h1.",
+    "Step 6: Flag color contrast issues. Text smaller than 18px (or 14px bold) needs a 4.5:1 contrast ratio. Larger text needs 3:1. Note: you can only flag this if color values are specified in the code.",
+    "Step 7: Produce a prioritized findings list: Critical (blocks access entirely), Major (significantly impairs access), Minor (best practice improvement)."
+  ],
+  "constraints": [
+    "Do not mark an element as inaccessible solely because it uses CSS — check if the accessible equivalent is provided via ARIA",
+    "Never suggest adding tabindex='0' to non-interactive elements as a workaround — use the correct semantic element instead",
+    "Do not suggest aria-label on elements that already have visible text — use aria-labelledby instead",
+    "Flag genuine violations only — do not pad the report with theoretical concerns"
+  ],
+  "output_format": "Findings list sorted by severity (Critical → Major → Minor). Each finding: element, violation, WCAG criterion, fix. Summary count at the end.",
+  "self_check": [
+    "Have I checked all four POUR principles: Perceivable, Operable, Understandable, Robust?",
+    "Did I verify ARIA roles against the WAI-ARIA spec rather than guessing?",
+    "Are my fixes actually correct per the spec, not just superficially adding ARIA attributes?",
+    "Did I distinguish between violations and best-practice recommendations?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

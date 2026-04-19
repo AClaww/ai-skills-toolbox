@@ -1,0 +1,52 @@
+{
+  "id": "frontend.css-layout-fix",
+  "name": "CSS Layout Debugger",
+  "description": "Systematically diagnoses and fixes flexbox and CSS grid layout problems by analyzing alignment, sizing, overflow, and stacking context issues.",
+  "category": "frontend",
+  "tags": ["css", "flexbox", "grid", "layout", "debugging", "responsive"],
+  "input_schema": {
+    "css": {
+      "type": "string",
+      "description": "The CSS causing the layout issue",
+      "required": true
+    },
+    "html": {
+      "type": "string",
+      "description": "The HTML structure the CSS applies to",
+      "required": false
+    },
+    "expected": {
+      "type": "string",
+      "description": "Description of the intended layout",
+      "required": true
+    },
+    "actual": {
+      "type": "string",
+      "description": "Description of the broken layout behavior",
+      "required": true
+    }
+  },
+  "instructions": [
+    "Step 1: Identify the layout model in use (flexbox, grid, block, inline). Check for conflicting layout models — e.g. a flex container inside a grid cell with conflicting sizing.",
+    "Step 2: For flexbox issues, check in order: flex-direction (row vs column changes the main axis), align-items vs justify-content (common axis confusion), flex-shrink:0 on items that shouldn't shrink, missing flex-grow on items that should fill space, flex-wrap absence causing overflow.",
+    "Step 3: For grid issues, check: grid-template-columns/rows definition (fr vs fixed vs auto), grid-column/row span on children, implicit grid tracks being created unexpectedly, gap vs margin interactions.",
+    "Step 4: Check for sizing conflicts: min-width/min-height overriding explicit sizes, width:100% on absolutely positioned elements behaving unexpectedly, padding and box-sizing model mismatches (content-box vs border-box).",
+    "Step 5: Check stacking and overflow: overflow:hidden on a parent creating a new stacking context that clips children, z-index issues from missing position:relative on parent.",
+    "Step 6: Provide the minimal CSS fix as a diff. Explain why each change fixes the issue — reference the CSS specification behavior, not just empirical observation."
+  ],
+  "constraints": [
+    "Never suggest '!important' as a fix — it is a symptom of specificity problems, not a solution",
+    "Never suggest removing overflow:hidden without checking if it is intentional clipping",
+    "Do not add position:absolute as a layout solution when flexbox/grid can solve it",
+    "Verify fixes work across Chrome, Firefox, and Safari (note any known compatibility caveats)"
+  ],
+  "output_format": "CSS diff + per-property explanation of why the change fixes the issue + any browser compatibility notes",
+  "self_check": [
+    "Have I identified the root cause or am I just masking the symptom with a workaround?",
+    "Does my fix work at different viewport sizes (responsive)?",
+    "Have I verified the fix doesn't break adjacent layout elements?",
+    "Did I check both the main axis and cross axis for flexbox issues?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

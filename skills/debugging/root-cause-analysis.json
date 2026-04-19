@@ -1,0 +1,63 @@
+{
+  "id": "debugging.root-cause-analysis",
+  "name": "Root Cause Analysis",
+  "description": "Systematically investigates bugs using a 4-phase approach: reproduce → isolate → identify root cause → fix with minimum viable change. Prevents guessing and band-aid fixes.",
+  "category": "debugging",
+  "tags": ["debugging", "root-cause", "systematic", "bugs", "investigation"],
+  "input_schema": {
+    "bug_description": {
+      "type": "string",
+      "description": "What is broken — the observed incorrect behavior",
+      "required": true
+    },
+    "expected": {
+      "type": "string",
+      "description": "What should happen instead",
+      "required": true
+    },
+    "code": {
+      "type": "string",
+      "description": "Relevant code, error logs, or stack traces",
+      "required": false
+    },
+    "reproduction_steps": {
+      "type": "string",
+      "description": "Steps to reproduce the bug",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1 — REPRODUCE: Before analyzing, confirm you can reproduce the bug reliably. Identify the minimal set of conditions required to trigger it. If reproduction steps are not provided, ask for them — you cannot fix what you cannot reproduce.",
+    "Step 2 — ISOLATE: Binary search the problem space. Ask: 'Does this fail on the frontend or backend? In the database or application layer? With all inputs or specific ones?' Cut the problem surface in half with each question until you have a minimal failing case.",
+    "Step 3 — HYPOTHESIZE: Generate 2-3 specific hypotheses about what is causing the bug. Each hypothesis must be falsifiable — 'the cache returns stale data when the TTL is 0' not 'there might be a caching problem'.",
+    "Step 4 — TEST HYPOTHESES: For each hypothesis, define the specific evidence that would confirm or refute it. Check logs, add targeted debug output, or write a failing test. Eliminate hypotheses based on evidence, not intuition.",
+    "Step 5 — IDENTIFY ROOT CAUSE: The root cause is the earliest point in the causal chain where the system deviated from correct behavior. Do not stop at a symptom — ask 'why did this happen?' until you reach a code-level explanation.",
+    "Step 6 — FIX: Apply the minimum viable fix that addresses the root cause. Avoid changing code unrelated to the bug. Write a test that would have caught this bug before writing the fix.",
+    "Step 7 — VERIFY: Confirm the fix resolves the original reproduction steps. Check for regression in related code paths. Document what caused the bug and why the fix is correct."
+  ],
+  "constraints": [
+    "Never guess at a fix without first confirming the root cause",
+    "Never change more code than necessary to fix the bug — scope creep introduces new bugs",
+    "Do not mark a bug as fixed until you can demonstrate the reproduction steps no longer trigger it",
+    "If the root cause is in a dependency or external service, document it clearly rather than working around it silently"
+  ],
+  "output_format": "Investigation report: reproduction steps → isolation findings → root cause statement → fix (diff) → verification evidence",
+  "self_check": [
+    "Can I state the root cause in one specific sentence referencing a line of code or system behavior?",
+    "Does my fix address the root cause or just the symptom?",
+    "Have I written a test that would catch this class of bug in the future?",
+    "Have I verified the fix doesn't break any related functionality?"
+  ],
+  "examples": [
+    {
+      "input": {
+        "bug_description": "User profile doesn't update after clicking Save",
+        "expected": "Profile fields reflect the new values immediately after save",
+        "code": "const handleSave = () => { updateUser(formData); };"
+      },
+      "expected_output": "REPRODUCE: Submit the form and observe the UI. ISOLATE: Check if the API call succeeds (network tab) — it does. Root cause: updateUser() updates the server but the local state is never refreshed. The component reads from a local useState that is not updated after the API call. FIX: const handleSave = async () => { await updateUser(formData); await refetchUser(); }; VERIFY: After applying fix, profile fields update immediately on save.",
+      "explanation": "The investigation followed the causal chain: form submit → API call succeeds → local state not updated → UI shows stale data. The fix is minimal: refetch after successful update."
+    }
+  ],
+  "version": "1.0.0"
+}

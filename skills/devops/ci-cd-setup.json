@@ -1,0 +1,47 @@
+{
+  "id": "devops.ci-cd-setup",
+  "name": "CI/CD Pipeline Setup",
+  "description": "Designs and implements a CI/CD pipeline with proper build, test, security scanning, and deployment stages — configured for GitHub Actions, GitLab CI, or CircleCI.",
+  "category": "devops",
+  "tags": ["ci-cd", "github-actions", "devops", "deployment", "automation", "testing"],
+  "input_schema": {
+    "platform": {
+      "type": "string",
+      "description": "CI platform: github-actions | gitlab-ci | circleci",
+      "required": true
+    },
+    "stack": {
+      "type": "string",
+      "description": "App stack: node | python | go | java | docker",
+      "required": true
+    },
+    "deployment_target": {
+      "type": "string",
+      "description": "Where to deploy: vercel | aws | gcp | heroku | k8s | docker-registry",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Define the pipeline stages in logical order: Install dependencies → Lint → Type check → Unit tests → Integration tests → Build → Security scan → Deploy (preview) → Deploy (production).",
+    "Step 2: Configure dependency caching. Cache node_modules, pip packages, or Go modules keyed to the lockfile hash. This is the single biggest CI speed improvement available.",
+    "Step 3: Set up test parallelization for large test suites. Run unit tests in parallel across matrix configurations. Integration tests may need sequential or isolated environments.",
+    "Step 4: Add security scanning stages: dependency vulnerability scan (npm audit, pip-audit, Snyk), SAST scan (semgrep, CodeQL), secret scanning (truffleHog, gitleaks). These should run on every PR.",
+    "Step 5: Design branch-based deployment rules: feature branches → run tests only, main branch → deploy to staging, git tags (v*) → deploy to production. Require manual approval for production deploys.",
+    "Step 6: Configure environment-specific secrets injection. Never hardcode secrets in the pipeline config — reference secrets from the CI platform's secret store (GitHub Secrets, GitLab CI/CD Variables). Document which secrets are required."
+  ],
+  "constraints": [
+    "Never hardcode API keys, passwords, or secrets in pipeline configuration files",
+    "Always run tests before deployment — never skip tests to speed up deploys",
+    "Production deployments should require successful staging deployment first",
+    "Pipeline files must be valid YAML — verify syntax before providing"
+  ],
+  "output_format": "Complete pipeline configuration file + secrets documentation + README section explaining the pipeline stages",
+  "self_check": [
+    "Does the pipeline block deployment if any test or security scan fails?",
+    "Are all secrets referenced from the platform's secret store, never hardcoded?",
+    "Is dependency caching configured correctly to actually speed up builds?",
+    "Does the deployment strategy prevent accidental production deploys from feature branches?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

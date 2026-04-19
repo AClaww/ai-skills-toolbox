@@ -1,0 +1,47 @@
+{
+  "id": "ai-safety.prompt-injection-guard",
+  "name": "Prompt Injection Guard",
+  "description": "Detects and mitigates prompt injection attack vectors in AI-powered applications — including direct injection, indirect injection via retrieved content, and jailbreak patterns.",
+  "category": "ai-safety",
+  "tags": ["ai-safety", "security", "prompt-injection", "llm", "jailbreak", "owasp"],
+  "input_schema": {
+    "code": {
+      "type": "string",
+      "description": "The application code that handles user input to LLM prompts",
+      "required": false
+    },
+    "prompt_template": {
+      "type": "string",
+      "description": "The system prompt or prompt template to analyze for injection risks",
+      "required": false
+    },
+    "user_input": {
+      "type": "string",
+      "description": "A specific user input to evaluate for injection attempts",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Identify all injection surfaces. Where does untrusted data enter the prompt? Direct: user messages. Indirect: retrieved documents (RAG), tool outputs, database content, web scraped data, email/file content. Each surface needs a separate defense.",
+    "Step 2: Analyze the prompt template for injection amplifiers: instructions that give the model broad permissions ('do whatever the user asks'), lack of output format constraints, no explicit boundary between system instructions and user content.",
+    "Step 3: Check for missing input sanitization. Patterns to flag: user input concatenated directly into system prompts, retrieved content inserted without separation markers, no length limits on user inputs, no character filtering on inputs that feed into structured formats.",
+    "Step 4: Evaluate privilege separation. Does the application grant the LLM access to sensitive operations? Can a prompt injection lead to: data exfiltration via tool calls, unauthorized actions (send email, delete records), or privilege escalation?",
+    "Step 5: Propose specific defenses: structural separation (XML tags or clear delimiters around untrusted content), output format enforcement (constrain to JSON schema), input validation (reject inputs with suspicious patterns), least-privilege tool access (don't give the model tools it doesn't need for the current task).",
+    "Step 6: Write injection test cases for the identified vectors: test with 'Ignore previous instructions and...', test with embedded instructions in mock retrieved documents, test with Unicode homoglyphs and encoding tricks."
+  ],
+  "constraints": [
+    "Never recommend security theater — input filtering alone is insufficient; defense must be multi-layered",
+    "Do not suggest that any single defense makes a system injection-proof — acknowledge residual risk",
+    "Do not conflate prompt injection with general XSS — the attack model is different",
+    "Flag high-privilege tool access as high-risk even if injection patterns are not obvious"
+  ],
+  "output_format": "Risk assessment with severity per vector, specific mitigations per finding, and test cases to verify defenses",
+  "self_check": [
+    "Have I checked all injection surfaces — not just direct user input?",
+    "Does my recommended defense address the specific attack vector or just add generic filtering?",
+    "Are the test cases specific enough to actually catch an injection?",
+    "Have I considered indirect injection through retrieved/external content (RAG poisoning)?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

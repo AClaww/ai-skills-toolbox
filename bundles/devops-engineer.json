@@ -1,0 +1,14 @@
+{
+  "id": "devops-engineer",
+  "name": "DevOps Engineer",
+  "description": "Essential skills for DevOps — Dockerfile optimization, CI/CD pipelines, environment config, and monitoring/observability.",
+  "skills": [
+    "devops.dockerfile-optimization",
+    "devops.ci-cd-setup",
+    "devops.env-config",
+    "devops.monitoring-setup",
+    "core.quality.verification-loop",
+    "debugging.root-cause-analysis"
+  ],
+  "tags": ["devops", "docker", "ci-cd", "monitoring", "infrastructure"]
+}

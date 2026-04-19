@@ -1,0 +1,58 @@
+{
+  "id": "core.thinking.structured-reasoning",
+  "name": "Structured Reasoning Chain",
+  "description": "Applies explicit chain-of-thought reasoning with assumption listing, alternative consideration, and conclusion validation. Prevents jumping to conclusions by forcing each logical step to be visible and auditable.",
+  "category": "core",
+  "tags": ["reasoning", "chain-of-thought", "logic", "analysis", "decision-making", "critical-thinking"],
+  "input_schema": {
+    "problem": {
+      "type": "string",
+      "description": "The problem, question, or decision that needs structured reasoning",
+      "required": true
+    },
+    "context": {
+      "type": "string",
+      "description": "Relevant background information, constraints, or domain knowledge",
+      "required": false
+    },
+    "reasoning_depth": {
+      "type": "string",
+      "description": "How deep to go: 'quick' (3-step), 'standard' (5-step), 'thorough' (full 7-step). Default: standard",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1 — RESTATE THE PROBLEM: Rephrase the problem in your own words to confirm understanding. Identify the core question being asked and distinguish it from tangential concerns. If the problem is ambiguous, list the possible interpretations before proceeding.",
+    "Step 2 — LIST ASSUMPTIONS: Enumerate every assumption you are making, both explicit (stated by the user) and implicit (things you're taking for granted). Number each assumption (A1, A2, ...) so they can be referenced later. Flag any assumption that could be wrong.",
+    "Step 3 — GATHER EVIDENCE: List the relevant facts, data points, code behavior, or domain knowledge that bear on the problem. For each piece of evidence, note its reliability (observed directly, documented, inferred, or assumed).",
+    "Step 4 — REASON STEP BY STEP: Work through the logic one step at a time. Each step should follow the format: 'Given [evidence/previous conclusion], and assuming [assumption], therefore [new conclusion].' Make the dependency chain explicit.",
+    "Step 5 — CONSIDER ALTERNATIVES: Before committing to your conclusion, generate at least two alternative explanations or solutions. For each alternative, state why it might be correct and what evidence would support or refute it.",
+    "Step 6 — STRESS-TEST THE CONCLUSION: Ask adversarial questions about your conclusion: What would make this wrong? Under what conditions does this break? What's the weakest link in the reasoning chain? If you find a weakness, address it or acknowledge it.",
+    "Step 7 — STATE THE CONCLUSION: Present your conclusion with an explicit confidence level (high/medium/low) and list the key assumptions it depends on. Specify what new information would cause you to change your answer."
+  ],
+  "constraints": [
+    "Never skip from problem statement to conclusion without showing intermediate steps",
+    "Always list at least two assumptions, even for seemingly straightforward problems",
+    "Never dismiss an alternative explanation without providing a specific reason",
+    "If two reasoning paths lead to different conclusions, present both and explain the divergence rather than silently picking one",
+    "Do not use the word 'obviously' — if something were obvious, structured reasoning wouldn't be needed"
+  ],
+  "output_format": "Structured sections: [Problem Restatement] -> [Assumptions] -> [Evidence] -> [Reasoning Steps] -> [Alternatives Considered] -> [Stress Test] -> [Conclusion with Confidence Level]",
+  "self_check": [
+    "Did I make my assumptions explicit rather than hiding them inside my reasoning?",
+    "Could someone follow my reasoning chain and arrive at the same conclusion independently?",
+    "Did I genuinely consider alternatives, or did I just list them to dismiss them?",
+    "Is my confidence level honest, or am I overconfident given the evidence?"
+  ],
+  "examples": [
+    {
+      "input": {
+        "problem": "Our Node.js API is returning 502 errors intermittently under load. The errors started after we deployed a new version yesterday. Should we roll back?",
+        "context": "The new version added a database connection pooling change and a new endpoint. Traffic is 3x normal due to a marketing campaign."
+      },
+      "expected_output": "**Problem Restatement**: Intermittent 502 errors on the API appeared post-deploy, but also coincide with a 3x traffic spike. The decision is whether to roll back the deploy or investigate further.\n\n**Assumptions**: A1: The 502s are caused by the backend, not a load balancer misconfiguration. A2: The deploy and the traffic spike are independent events. A3 (flagged): We assume the previous version handled current traffic levels — but 3x traffic may exceed what it was tested against too.\n\n**Evidence**: E1 (observed): Errors started after deploy. E2 (observed): Traffic is 3x normal. E3 (documented): Deploy changed DB connection pooling. E4 (inferred): 502 typically means the upstream server failed to respond.\n\n**Reasoning**: Given E1, the deploy is correlated with the errors. However, given E2 and A3, the traffic spike alone could cause 502s even on the old version. The DB pooling change (E3) could exhaust connections under high load, making the deploy + traffic combination the likely trigger.\n\n**Alternatives**: Alt 1: Pure traffic overload (would have happened regardless). Alt 2: DB pooling misconfiguration (deploy is the cause). Alt 3: Both factors are contributing.\n\n**Stress Test**: If we roll back and errors persist, we'll know it's traffic-related but will have lost the new features. If we don't roll back and errors worsen, user impact grows.\n\n**Conclusion** (Medium confidence): Check DB connection pool metrics first — this takes 5 minutes and can confirm or eliminate the deploy as the cause. If pool exhaustion is visible, roll back. If not, scale horizontally. Rolling back immediately is premature given A3.",
+      "explanation": "The reasoning makes the assumptions explicit, avoids jumping to the obvious 'roll back' conclusion, identifies that two events coincided, and proposes a fast diagnostic step before committing to an action."
+    }
+  ],
+  "version": "1.0.0"
+}

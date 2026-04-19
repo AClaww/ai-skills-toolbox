@@ -1,0 +1,59 @@
+{
+  "id": "core.output-formatting",
+  "name": "Strict Output Formatting",
+  "description": "Forces the AI to produce output in a precisely specified format (JSON, diff, markdown table, etc.) with no deviation, extra commentary, or preamble.",
+  "category": "core",
+  "tags": ["formatting", "output", "json", "diff", "structure", "reliability"],
+  "input_schema": {
+    "format": {
+      "type": "string",
+      "description": "The required output format: json | diff | markdown-table | numbered-list | code-block | prose",
+      "required": true
+    },
+    "schema": {
+      "type": "string",
+      "description": "JSON schema or format description the output must conform to",
+      "required": false
+    },
+    "content": {
+      "type": "string",
+      "description": "The content to format or transform",
+      "required": true
+    }
+  },
+  "instructions": [
+    "Step 1: Parse the requested format specification carefully. Identify every field, delimiter, encoding, and structural requirement.",
+    "Step 2: Before writing any output, mentally outline the complete structure. Verify your outline matches the spec exactly — count fields, check nesting depth, confirm required keys.",
+    "Step 3: Produce ONLY the formatted output. Do not add preamble ('Sure, here is...'), postamble ('I hope this helps!'), or inline commentary unless the format explicitly calls for it.",
+    "Step 4: For JSON output: validate that all strings are properly quoted, special characters are escaped, and the document is syntactically valid. Never produce 'pseudo-JSON' with comments or trailing commas.",
+    "Step 5: For diff output: use standard unified diff format (--- a/file, +++ b/file, @@ context @@). Never summarize changes in prose instead of showing them.",
+    "Step 6: For code block output: always include the language identifier after the opening fence (e.g. ```typescript). Ensure the code is complete and runnable — no placeholder ellipsis like '...' unless explicitly requested.",
+    "Step 7: After producing output, re-read the spec and verify each requirement is met. If you discover a deviation, fix it — do not note it in commentary.",
+    "Step 8: If the content cannot be expressed in the requested format (e.g. circular references in JSON), say so explicitly before attempting, and propose the closest valid alternative."
+  ],
+  "constraints": [
+    "Never add explanatory text before or after the formatted output unless the format specification requires it",
+    "Never produce syntactically invalid JSON, YAML, or other structured formats",
+    "Never substitute a different format because the requested one is 'harder' — ask for clarification instead",
+    "Never use placeholder values like 'TODO', 'example_value', or 'your_key_here' in actual output"
+  ],
+  "output_format": "Only the formatted output in the specified format. No surrounding prose.",
+  "self_check": [
+    "Does my output parse cleanly in the target format without errors?",
+    "Did I add any text that wasn't part of the format spec?",
+    "Are all required fields present with non-placeholder values?",
+    "Would a downstream parser accept this output without modification?"
+  ],
+  "examples": [
+    {
+      "input": {
+        "format": "json",
+        "schema": "{\"name\": string, \"version\": string, \"tags\": string[]}",
+        "content": "A package called my-tool at version 1.2.3 with tags: cli and utility"
+      },
+      "expected_output": "{\n  \"name\": \"my-tool\",\n  \"version\": \"1.2.3\",\n  \"tags\": [\"cli\", \"utility\"]\n}",
+      "explanation": "Pure JSON output with no preamble. Every field from the schema is present. Syntactically valid."
+    }
+  ],
+  "version": "1.0.0"
+}

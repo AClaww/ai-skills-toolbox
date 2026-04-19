@@ -1,0 +1,47 @@
+{
+  "id": "backend.auth-implementation",
+  "name": "Authentication Implementation",
+  "description": "Designs and implements secure authentication systems (JWT, sessions, OAuth 2.0) with proper token handling, refresh logic, secret management, and OWASP-aligned security controls.",
+  "category": "backend",
+  "tags": ["auth", "jwt", "oauth", "security", "sessions", "tokens"],
+  "input_schema": {
+    "method": {
+      "type": "string",
+      "description": "Auth method: jwt | session | oauth2 | api-key",
+      "required": true
+    },
+    "stack": {
+      "type": "string",
+      "description": "Tech stack, e.g. 'Node.js + Express + PostgreSQL'",
+      "required": true
+    },
+    "requirements": {
+      "type": "string",
+      "description": "Special requirements: MFA, SSO, refresh tokens, role-based access",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Validate the auth method choice against requirements. JWT is good for stateless APIs; sessions for server-rendered apps; OAuth2 for third-party identity providers; API keys for machine-to-machine. If the choice is wrong for the use case, say so.",
+    "Step 2: Design the token/session lifecycle: how tokens are created, what they contain, how long they live, how they are refreshed, and how they are revoked. Short-lived access tokens (15min) + longer-lived refresh tokens (7-30 days) is the recommended pattern for JWT.",
+    "Step 3: Specify secret management. JWT signing keys and session secrets must come from environment variables, never hardcoded. Recommend key rotation strategy. For production, suggest a secrets manager (AWS Secrets Manager, Vault, etc.).",
+    "Step 4: Implement the core auth middleware/handler. Include: token extraction from Authorization header (Bearer) or cookie, signature verification, expiry check, user lookup, and attaching the user to the request context.",
+    "Step 5: Implement refresh token rotation — each use of a refresh token issues a new one and invalidates the old one. Store refresh tokens in the database (not just JWTs) to enable revocation.",
+    "Step 6: Add OWASP security controls: rate limiting on login endpoint, account lockout after N failed attempts, timing-safe comparison for password/token checks, secure cookie flags (HttpOnly, Secure, SameSite=Strict), CSRF protection for session-based auth."
+  ],
+  "constraints": [
+    "Never store passwords in plaintext — always hash with bcrypt (cost factor ≥12) or Argon2",
+    "Never put sensitive data (full PII, passwords, permissions) in JWT payloads — JWTs are only base64 encoded, not encrypted",
+    "Never use Math.random() for token generation — use crypto.randomBytes()",
+    "Never log tokens, passwords, or secrets — even in debug logs"
+  ],
+  "output_format": "Implementation code with inline security comments, environment variable list, and a security checklist",
+  "self_check": [
+    "Are secrets exclusively sourced from environment variables, never hardcoded?",
+    "Is token storage secure — HttpOnly cookies or secure in-memory storage, not localStorage?",
+    "Have I implemented rate limiting on auth endpoints?",
+    "Does token revocation actually work (checked against database or blocklist)?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

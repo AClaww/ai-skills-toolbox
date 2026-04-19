@@ -1,0 +1,14 @@
+{
+  "id": "frontend-engineer",
+  "name": "Frontend Engineer",
+  "description": "Essential skills for frontend development — React debugging, CSS layout fixes, accessibility auditing, and component architecture.",
+  "skills": [
+    "frontend.debug-react-infinite-loop",
+    "frontend.component-refactor",
+    "frontend.css-layout-fix",
+    "frontend.accessibility-audit",
+    "core.thinking.structured-reasoning",
+    "core.quality.verification-loop"
+  ],
+  "tags": ["frontend", "react", "css", "accessibility", "components"]
+}

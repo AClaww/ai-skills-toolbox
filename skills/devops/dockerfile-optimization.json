@@ -1,0 +1,42 @@
+{
+  "id": "devops.dockerfile-optimization",
+  "name": "Dockerfile Optimizer",
+  "description": "Analyzes Dockerfiles for size bloat, security vulnerabilities, slow build times, and layer cache inefficiency — then produces an optimized rewrite.",
+  "category": "devops",
+  "tags": ["docker", "containers", "devops", "security", "optimization", "ci-cd"],
+  "input_schema": {
+    "dockerfile": {
+      "type": "string",
+      "description": "The Dockerfile to optimize",
+      "required": true
+    },
+    "app_type": {
+      "type": "string",
+      "description": "Application type: node | python | go | java | static — helps choose the right base image",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Audit the base image. Is it using a full OS image where alpine or distroless would work? Is it pinned to a specific digest or just 'latest'? Full images like node:18 are ~300MB vs node:18-alpine at ~50MB.",
+    "Step 2: Check layer cache ordering. Frequently changing files (application code) should be COPYed after infrequently changing files (package.json, requirements.txt). If package installation comes after COPY . . the cache is invalidated on every code change.",
+    "Step 3: Identify and remove build artifacts. Use multi-stage builds: one stage for compilation/installation, a second minimal stage for the final image. The final image should not contain: compilers, build tools, test dependencies, or source code.",
+    "Step 4: Check for security issues: running as root (add USER directive), unnecessary capabilities, secrets in ENV or ARG (they appear in image history), .dockerignore missing (check that .git, node_modules, .env are excluded).",
+    "Step 5: Combine RUN commands that logically belong together using && to reduce layer count. But don't combine commands that have different cache invalidation patterns.",
+    "Step 6: Add a .dockerignore if one is not provided. At minimum exclude: .git, node_modules, .env*, *.log, dist, __pycache__."
+  ],
+  "constraints": [
+    "Never remove a step that is functionally necessary — only optimize how it runs",
+    "Always use non-root USER for the final image stage unless root is explicitly required",
+    "Never bake secrets into the image using ENV or ARG — suggest build-time secret mounts instead",
+    "Pin base image versions — 'latest' is not acceptable for production images"
+  ],
+  "output_format": "Optimized Dockerfile with inline comments explaining each change + estimated size reduction + .dockerignore contents",
+  "self_check": [
+    "Does the optimized Dockerfile build and run the same application correctly?",
+    "Is the final image free of build tools, compilers, and development dependencies?",
+    "Is the container running as a non-root user?",
+    "Are all base image versions pinned?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

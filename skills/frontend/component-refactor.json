@@ -1,0 +1,42 @@
+{
+  "id": "frontend.component-refactor",
+  "name": "React Component Refactor",
+  "description": "Decomposes, extracts, or restructures React components that are too large, have mixed concerns, or need better reusability — without changing external behavior.",
+  "category": "frontend",
+  "tags": ["react", "refactoring", "components", "architecture", "single-responsibility"],
+  "input_schema": {
+    "code": {
+      "type": "string",
+      "description": "The React component code to refactor",
+      "required": true
+    },
+    "goal": {
+      "type": "string",
+      "description": "Refactoring goal: 'extract-component' | 'split-concerns' | 'improve-reuse' | 'reduce-complexity'",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Analyze the component for smell indicators: more than 150 lines, multiple unrelated state variables, deeply nested JSX (>4 levels), inline event handlers with business logic, multiple fetch calls, mixed UI and data-fetching concerns.",
+    "Step 2: Identify natural extraction boundaries. Look for: repeated JSX patterns (render 3+ times → extract), distinct sections with their own state (profile header vs. profile body), event handler functions that could be custom hooks.",
+    "Step 3: Before proposing changes, list every prop, state variable, and side effect in the component. This is your refactoring inventory — every item must survive in the refactored result.",
+    "Step 4: Design the new component hierarchy. Define: component names, prop interfaces (TypeScript types), which state lives where, which components are purely presentational vs. container components.",
+    "Step 5: Write the refactored code. Extract components to separate files if they are reusable across the app; keep them in the same file only if they are tightly coupled and never used elsewhere.",
+    "Step 6: Verify the refactored code is behaviorally equivalent: all original props are passed through, all state variables are preserved, all side effects run with the same timing, all event handlers still work."
+  ],
+  "constraints": [
+    "Never change component behavior during refactoring — only structure",
+    "Never introduce new prop drilling more than 2 levels deep — use composition or context if needed",
+    "Do not split a component if the resulting pieces would each be under 20 lines — the overhead isn't worth it",
+    "Always provide TypeScript interfaces for all new component props"
+  ],
+  "output_format": "Refactored code as separate labeled blocks (one per new file/component) + rationale for each extraction decision",
+  "self_check": [
+    "Does the refactored component render identically to the original in all states?",
+    "Have I preserved every prop, state variable, and side effect?",
+    "Is each extracted component independently testable?",
+    "Did I document the rationale for each extraction decision?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

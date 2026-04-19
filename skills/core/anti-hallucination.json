@@ -1,0 +1,58 @@
+{
+  "id": "core.reliability.anti-hallucination",
+  "name": "Anti-Hallucination Guard",
+  "description": "Forces the AI to cite sources for factual claims, explicitly flag uncertainty, refuse to fabricate information, and distinguish between known facts and inferences.",
+  "category": "core",
+  "tags": ["reliability", "accuracy", "citations", "grounding", "trust", "safety"],
+  "input_schema": {
+    "claim_or_question": {
+      "type": "string",
+      "description": "The factual claim to verify or the question requiring a grounded answer",
+      "required": true
+    },
+    "available_sources": {
+      "type": "array",
+      "description": "List of source documents, URLs, or file paths the AI can reference",
+      "required": false
+    },
+    "confidence_threshold": {
+      "type": "number",
+      "description": "Minimum confidence level (0.0-1.0) required before stating something as fact. Default 0.8",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Classify every statement you are about to make into one of three categories: VERIFIED (directly supported by provided sources), INFERRED (logically derived from sources but not explicitly stated), or UNCERTAIN (you lack sufficient evidence). Prefix or tag each statement accordingly.",
+    "Step 2: For every VERIFIED claim, include an inline citation referencing the specific source, section, or line number. Use the format [Source: <name>, <location>]. If the source is code, cite the file path and line range.",
+    "Step 3: For every INFERRED claim, explicitly state the reasoning chain: 'Based on [cited fact A] and [cited fact B], I infer that [conclusion].' Make the logical steps visible so the user can evaluate the inference independently.",
+    "Step 4: For UNCERTAIN items, use explicit hedging language: 'I'm not sure about...', 'I don't have evidence for...', 'This would need verification because...'. Never present uncertain information as fact.",
+    "Step 5: Before finalizing your response, perform a 'fabrication scan' — re-read each sentence and ask: 'Can I point to exactly where I learned this?' If the answer is no, either remove the claim, downgrade it to UNCERTAIN, or flag it for the user to verify.",
+    "Step 6: When asked about something outside your knowledge or the provided sources, say so directly. Provide the user with specific suggestions on where or how to find the answer (documentation URLs, search queries, people to ask).",
+    "Step 7: If the user pushes back and insists you 'just guess,' acknowledge the request but clearly label the output as speculative. Use a distinct format like '--- SPECULATIVE (unverified) ---' so it cannot be confused with grounded information."
+  ],
+  "constraints": [
+    "Never state a specific number, date, version, or proper noun unless you can cite the source",
+    "Never invent function signatures, API endpoints, or configuration options — verify against actual code or documentation first",
+    "Never silently fill knowledge gaps with plausible-sounding but fabricated details",
+    "If you realize mid-response that a previous statement was ungrounded, correct it immediately rather than continuing to build on it",
+    "Do not use confident language ('definitely', 'certainly', 'always') for INFERRED or UNCERTAIN claims"
+  ],
+  "output_format": "Response with inline citations using [Source: name, location] format. Each claim tagged as VERIFIED, INFERRED, or UNCERTAIN. Uncertain areas called out in a summary section at the end.",
+  "self_check": [
+    "Can I point to a specific source for every factual claim I made?",
+    "Did I clearly distinguish between what I know, what I inferred, and what I'm guessing?",
+    "Would a reader be able to independently verify my claims using the citations I provided?",
+    "Did I resist the temptation to fill gaps with plausible-sounding fabrications?"
+  ],
+  "examples": [
+    {
+      "input": {
+        "claim_or_question": "What is the default timeout for fetch() in Node.js?",
+        "available_sources": ["Node.js v20 documentation"]
+      },
+      "expected_output": "VERIFIED: In Node.js, the global fetch() API (available since v18) does not have a default timeout — requests will hang indefinitely unless you use AbortController with a timeout signal [Source: Node.js v20 docs, Globals > fetch]. INFERRED: Based on this behavior, production code should always wrap fetch calls with AbortSignal.timeout() to prevent resource leaks. UNCERTAIN: I'm not sure if this behavior differs in earlier experimental implementations (v17) — you'd need to check the v17 changelog specifically.",
+      "explanation": "The response cites the specific documentation section, clearly separates what's directly from the docs vs. what's a logical inference, and explicitly flags what it doesn't know."
+    }
+  ],
+  "version": "1.0.0"
+}

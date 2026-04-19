@@ -1,0 +1,25 @@
+{
+  "id": "fix-bug",
+  "name": "Fix Bug End-to-End",
+  "description": "Systematic bug fixing workflow — root cause investigation → fix planning → verification.",
+  "steps": [
+    {
+      "skill_id": "debugging.root-cause-analysis",
+      "name": "Investigate Bug",
+      "description": "Reproduce the bug, isolate the failure, and identify the root cause"
+    },
+    {
+      "skill_id": "core.thinking.structured-reasoning",
+      "name": "Plan the Fix",
+      "description": "Design a minimal, targeted fix for the identified root cause",
+      "input_map": { "problem": "step_1" }
+    },
+    {
+      "skill_id": "core.quality.verification-loop",
+      "name": "Verify Fix",
+      "description": "Validate the fix resolves the original bug without regressions",
+      "input_map": { "task": "step_2" }
+    }
+  ],
+  "tags": ["debugging", "bug-fix", "verification", "root-cause"]
+}

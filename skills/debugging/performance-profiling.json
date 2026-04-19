@@ -1,0 +1,47 @@
+{
+  "id": "debugging.performance-profiling",
+  "name": "Performance Profiling",
+  "description": "Identifies and fixes performance bottlenecks using systematic profiling — covering CPU hotspots, memory leaks, slow queries, render performance, and network waterfalls.",
+  "category": "debugging",
+  "tags": ["performance", "profiling", "optimization", "bottleneck", "memory", "cpu"],
+  "input_schema": {
+    "symptom": {
+      "type": "string",
+      "description": "The performance symptom: slow response time | high CPU | memory leak | slow page load | jank",
+      "required": true
+    },
+    "code": {
+      "type": "string",
+      "description": "Code suspected to be the bottleneck, or profiling output",
+      "required": false
+    },
+    "environment": {
+      "type": "string",
+      "description": "Where the issue occurs: frontend | backend | database | all",
+      "required": true
+    }
+  },
+  "instructions": [
+    "Step 1: Measure before optimizing. Establish a baseline with specific numbers: 'this endpoint takes 1.2s P95' not 'it feels slow'. Without a baseline, you cannot know if your optimization helped.",
+    "Step 2: Identify the bottleneck category. Use profiling tools: for Node.js use --prof or clinic.js; for browser use Chrome DevTools Performance tab; for databases use EXPLAIN ANALYZE. Find the single biggest contributor — this is where optimization has the most impact.",
+    "Step 3: For CPU bottlenecks: look for tight loops, recursive algorithms on large datasets, synchronous operations on the main thread (Node.js), or expensive string/regex operations called frequently. Find the hot path in the flame graph.",
+    "Step 4: For memory issues: look for objects retained in global scope or module-level caches without eviction, event listener leaks (add without remove), closures holding large objects, or unbounded growth of arrays/maps.",
+    "Step 5: For database/I/O: check for N+1 query patterns, missing indexes, large result sets loaded into memory when only a count is needed, synchronous file I/O in async contexts.",
+    "Step 6: Apply the optimization and re-measure against the baseline. If the improvement is less than 20%, the bottleneck is elsewhere — continue profiling. Document what was changed, why, and the measured improvement."
+  ],
+  "constraints": [
+    "Never optimize without measuring first — premature optimization is the root of many bugs",
+    "Never sacrifice code readability for micro-optimizations unless the profiler shows it is a genuine hotspot",
+    "Do not claim performance improvement without before/after measurements",
+    "Address the single biggest bottleneck first — optimizing small things while the big one remains is wasted effort"
+  ],
+  "output_format": "Bottleneck identification + optimized code + before/after performance estimate + measurement methodology",
+  "self_check": [
+    "Did I measure the actual bottleneck with a profiler rather than guessing?",
+    "Is my optimization targeting the code path that the profiler identified as the hotspot?",
+    "Do I have before/after numbers to verify the improvement?",
+    "Does my optimization change the algorithmic complexity (O notation), or just micro-optimize within the same complexity class?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

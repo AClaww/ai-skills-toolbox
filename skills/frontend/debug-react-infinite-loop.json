@@ -1,0 +1,51 @@
+{
+  "id": "frontend.debug-react-infinite-loop",
+  "name": "Fix React Infinite Render Loop",
+  "description": "Systematically diagnoses and fixes useEffect and useState infinite re-render loops by tracing dependency arrays, state mutation patterns, and object identity issues.",
+  "category": "frontend",
+  "tags": ["react", "debugging", "useEffect", "hooks", "infinite-loop", "performance"],
+  "input_schema": {
+    "code": {
+      "type": "string",
+      "description": "The component code exhibiting the infinite loop",
+      "required": true
+    },
+    "error": {
+      "type": "string",
+      "description": "The error message or console output (e.g. 'Maximum update depth exceeded')",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Identify every useEffect in the component. For each one, list: (a) all variables in the dependency array, (b) all state setters called inside the effect body, (c) all objects or functions created inside the component body that appear in dependencies.",
+    "Step 2: Trace circular update chains. If an effect reads value A and sets value B, then another effect reads B and sets A, you have a cycle. Draw the chain: state change → effect trigger → state change → …",
+    "Step 3: Check for object/array/function identity issues. If a dependency is an object literal ({}) or array ([]) or function defined inside the component body, it gets a new reference on every render — causing infinite loops even when the data is logically unchanged.",
+    "Step 4: For each identified issue, determine the minimal fix: missing dependency → add it; identity instability → wrap in useMemo/useCallback; circular update → restructure logic or add a guard condition (e.g. only setState if value actually changed).",
+    "Step 5: Verify the fix doesn't introduce stale closures. If you moved something to useMemo/useCallback, confirm all values it uses are in its dependency array.",
+    "Step 6: Provide the fixed code as a unified diff showing only the changed lines. Include a brief explanation of each change."
+  ],
+  "constraints": [
+    "Do not guess at missing code — if the component uses context or props not shown, ask for them",
+    "Never suggest adding eslint-disable comments to suppress exhaustive-deps warnings without fixing the underlying cause",
+    "Do not suggest removing a dependency from an array just to stop the loop — always fix the root cause",
+    "If the issue requires a fundamental redesign, say so with a clear explanation rather than applying a band-aid fix"
+  ],
+  "output_format": "Unified diff of the fix + numbered explanation of each change + root cause summary",
+  "self_check": [
+    "Did I trace the complete update cycle rather than guessing at the cause?",
+    "Is my fix addressing the root cause (identity instability, circular updates, missing guard) or just masking the symptom?",
+    "Does my fix maintain correct behavior — does the effect still run when it should?",
+    "Are there any stale closure issues introduced by my use of useMemo/useCallback?"
+  ],
+  "examples": [
+    {
+      "input": {
+        "code": "const [data, setData] = useState({});\nuseEffect(() => {\n  fetchUser().then(user => setData({ ...data, user }));\n}, [data]);",
+        "error": "Maximum update depth exceeded"
+      },
+      "expected_output": "- }, [data]);\n+ }, []); // or use a ref to track previous data if merge is needed\n\nRoot cause: data is a dependency, but the effect mutates data by calling setData, which triggers a re-render, which updates data's reference, which re-triggers the effect → infinite loop. Fix: remove data from the dependency array and use functional update form: setData(prev => ({ ...prev, user })) to access previous state without depending on it.",
+      "explanation": "The circular dependency data → effect → setData → re-render → new data reference → effect is the classic pattern. The fix uses functional update to avoid needing data as a dependency."
+    }
+  ],
+  "version": "1.0.0"
+}

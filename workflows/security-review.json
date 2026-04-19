@@ -1,0 +1,25 @@
+{
+  "id": "security-review",
+  "name": "Security Review",
+  "description": "Comprehensive security review workflow — authentication analysis → prompt injection check → verification of findings.",
+  "steps": [
+    {
+      "skill_id": "backend.auth-implementation",
+      "name": "Review Authentication",
+      "description": "Review the authentication and authorization implementation for security issues"
+    },
+    {
+      "skill_id": "ai-safety.prompt-injection-guard",
+      "name": "Check Injection Vectors",
+      "description": "Scan for prompt injection and other injection vulnerabilities",
+      "input_map": { "code": "step_1" }
+    },
+    {
+      "skill_id": "core.quality.verification-loop",
+      "name": "Validate Security Findings",
+      "description": "Run a verification loop on all security findings to confirm and prioritize them",
+      "input_map": { "task": "step_2" }
+    }
+  ],
+  "tags": ["security", "review", "audit", "auth", "injection"]
+}

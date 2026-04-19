@@ -1,0 +1,42 @@
+{
+  "id": "backend.error-handling",
+  "name": "Robust Error Handling Design",
+  "description": "Designs a consistent, typed error handling system for backend services — covering error classification, propagation, logging, client-safe responses, and recovery strategies.",
+  "category": "backend",
+  "tags": ["errors", "exceptions", "reliability", "logging", "typescript", "api"],
+  "input_schema": {
+    "code": {
+      "type": "string",
+      "description": "Existing code that needs error handling added or improved",
+      "required": false
+    },
+    "stack": {
+      "type": "string",
+      "description": "Tech stack: Node.js/Express, Python/FastAPI, etc.",
+      "required": true
+    }
+  },
+  "instructions": [
+    "Step 1: Define an error taxonomy. Classify errors into: Validation (bad user input, 400), Authentication (invalid credentials, 401), Authorization (insufficient permissions, 403), NotFound (resource missing, 404), Conflict (constraint violation, 409), RateLimit (429), External (third-party service failure, 502/503), Internal (unexpected bugs, 500). Each class maps to an HTTP status code and has distinct recovery behavior.",
+    "Step 2: Create a base AppError class that extends Error with: error code (machine-readable string), HTTP status code, operational flag (true = expected error, false = programming bug), metadata (additional context for logging). Example: class AppError extends Error { constructor(public code: string, public status: number, public isOperational = true, message: string) }",
+    "Step 3: Design error propagation. In async functions, let errors bubble up to a central error handler rather than catching at every layer. Only catch errors you can meaningfully recover from. Use try/catch at the boundary (route handler or job runner), not inside every service function.",
+    "Step 4: Implement the global error handler middleware. It should: distinguish operational errors (safe to send details to client) from programming errors (send generic message, alert on-call), log the full error with stack trace and request context, format the response using the standard error schema, handle promise rejection and uncaught exceptions.",
+    "Step 5: Define what gets logged vs. what gets returned to the client. Client response: { error: { code, message, details? } }. Internal log: { code, message, stack, userId, requestId, timestamp, ...metadata }. Never leak stack traces, file paths, or SQL queries to clients.",
+    "Step 6: Add retry logic for transient external failures (network timeouts, rate limits). Use exponential backoff with jitter. Define max retry counts per error type."
+  ],
+  "constraints": [
+    "Never swallow errors silently (catch(e) {} with no logging or re-throw)",
+    "Never expose stack traces, internal file paths, or database error messages to API clients",
+    "Never use generic 'catch all and return 500' without logging the actual error",
+    "Always distinguish between operational errors (expected) and programmer errors (bugs) — they need different handling"
+  ],
+  "output_format": "TypeScript/code implementation of the error classes + global error handler + usage examples showing correct patterns",
+  "self_check": [
+    "Is every error path handled — both the happy path and all failure modes?",
+    "Does my error handler distinguish operational errors from bugs?",
+    "Are client-facing error responses free of sensitive internal information?",
+    "Is every error being logged with enough context to debug a production issue?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

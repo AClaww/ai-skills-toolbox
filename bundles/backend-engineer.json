@@ -1,0 +1,14 @@
+{
+  "id": "backend-engineer",
+  "name": "Backend Engineer",
+  "description": "Essential skills for backend development — REST API design, SQL optimization, authentication, and error handling.",
+  "skills": [
+    "backend.api-design",
+    "backend.sql-optimization",
+    "backend.auth-implementation",
+    "backend.error-handling",
+    "core.thinking.structured-reasoning",
+    "core.quality.verification-loop"
+  ],
+  "tags": ["backend", "api", "sql", "auth", "node", "python"]
+}

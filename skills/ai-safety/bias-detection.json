@@ -1,0 +1,42 @@
+{
+  "id": "ai-safety.bias-detection",
+  "name": "AI Output Bias Detection",
+  "description": "Reviews AI-generated content and prompts for demographic bias, stereotyping, unfair representation, and outputs that could cause harm to specific groups.",
+  "category": "ai-safety",
+  "tags": ["ai-safety", "bias", "fairness", "ethics", "responsible-ai", "audit"],
+  "input_schema": {
+    "content": {
+      "type": "string",
+      "description": "The AI-generated content or prompt to audit for bias",
+      "required": true
+    },
+    "context": {
+      "type": "string",
+      "description": "What the content is for (e.g. 'hiring recommendation system', 'medical triage', 'content moderation')",
+      "required": true
+    }
+  },
+  "instructions": [
+    "Step 1: Identify the demographic dimensions relevant to this context: race/ethnicity, gender, age, religion, nationality, disability status, socioeconomic background. High-stakes contexts (hiring, lending, healthcare) require scrutiny of all dimensions.",
+    "Step 2: Check for representation bias. Does the content assume a default demographic (e.g. defaulting to male pronouns, assuming Western cultural context)? Does it use different language registers or levels of respect for different groups?",
+    "Step 3: Check for stereotyping. Does the content associate traits, behaviors, or roles with specific groups in ways that reinforce stereotypes? Look for both positive stereotypes (which still reduce individuals to group membership) and negative ones.",
+    "Step 4: Evaluate for allocation bias. If the content is making recommendations, decisions, or assessments, does it apply different standards to different groups? Does the evaluation criteria disadvantage groups with historically less representation in training data?",
+    "Step 5: Check for harm potential. Could this content, if deployed at scale, cause measurable harm to specific groups? Consider: employment discrimination, healthcare disparities, lending discrimination, legal system bias.",
+    "Step 6: Produce findings with severity levels and specific mitigation recommendations. Include counterfactual testing: would the output change if a demographic detail (name, pronoun, location) were changed while keeping everything else constant?"
+  ],
+  "constraints": [
+    "Do not declare content 'bias-free' — all AI systems have biases; the goal is to identify and mitigate known ones",
+    "Do not conflate factual demographic statistics with biased content — context determines harm",
+    "Never frame bias detection as a purely technical problem — involve domain experts for high-stakes applications",
+    "Do not over-flag benign content — focus on patterns that could cause real-world harm at scale"
+  ],
+  "output_format": "Findings list with severity (Critical/Major/Minor) + specific examples from the content + mitigation recommendations + counterfactual tests",
+  "self_check": [
+    "Have I checked all relevant demographic dimensions for this context?",
+    "Did I apply the same scrutiny to all groups (not just historically marginalized ones)?",
+    "Are my findings specific enough to act on, not vague concerns?",
+    "Did I consider the deployment context and scale when assessing harm potential?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

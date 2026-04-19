@@ -1,0 +1,42 @@
+{
+  "id": "devops.monitoring-setup",
+  "name": "Monitoring & Observability Setup",
+  "description": "Designs a production observability stack — structured logging, metrics, distributed tracing, alerting, and SLO/SLA definitions — so you can detect, diagnose, and recover from incidents fast.",
+  "category": "devops",
+  "tags": ["monitoring", "observability", "logging", "metrics", "alerting", "slo"],
+  "input_schema": {
+    "stack": {
+      "type": "string",
+      "description": "App and infra stack: node+k8s, python+aws, etc.",
+      "required": true
+    },
+    "scale": {
+      "type": "string",
+      "description": "Scale: small (single service) | medium (5-20 services) | large (20+ services)",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Define the three observability pillars for this system: Logs (what happened), Metrics (how much/how fast), Traces (why it happened). Design how each will be collected, stored, and queried.",
+    "Step 2: Design structured logging. Every log entry should be JSON with: timestamp (ISO 8601), level, message, service, version, requestId (for correlation), userId (if applicable), duration (for request logs), error stack (for errors). Never use unstructured printf-style logs in production.",
+    "Step 3: Define the golden signals to instrument: Latency (p50/p95/p99 response times), Traffic (requests per second), Errors (error rate by type), Saturation (CPU/memory/queue depth). These four cover 90% of production incidents.",
+    "Step 4: Set up alerting rules with clear thresholds and severities. Each alert must have: what triggered it, what the user impact is, a runbook link for the on-call responder. Avoid alert fatigue — only alert on conditions that require human action.",
+    "Step 5: Define SLOs (Service Level Objectives). Example: 99.9% of requests complete in <500ms over a 30-day window. SLOs drive alert thresholds and help prioritize reliability work over features.",
+    "Step 6: Instrument the application code with the chosen tools: add request ID middleware, structured logger initialization, metrics middleware, and health check endpoint (/health or /livez + /readyz for Kubernetes)."
+  ],
+  "constraints": [
+    "Never log PII (emails, passwords, payment info) in plain text — mask or exclude sensitive fields",
+    "Do not set alerts with thresholds so sensitive they fire multiple times per day on normal traffic variation",
+    "Always include a runbook or documentation link in alert definitions",
+    "Health check endpoints must not require authentication"
+  ],
+  "output_format": "Instrumentation code + alert rules + SLO definitions + recommended tool stack for the given scale",
+  "self_check": [
+    "Can I answer 'is the system healthy right now?' from these metrics alone?",
+    "Do all alerts have clear response procedures and are not generating false positives?",
+    "Is PII excluded from all log outputs?",
+    "Are the SLOs realistic and measurable with the defined metrics?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "devops.env-config",
+  "name": "Environment Config Management",
+  "description": "Designs a secure, multi-environment configuration system that separates secrets from config, validates env vars at startup, and prevents accidental secret leakage.",
+  "category": "devops",
+  "tags": ["environment", "config", "secrets", "devops", "security", "12-factor"],
+  "input_schema": {
+    "stack": {
+      "type": "string",
+      "description": "Tech stack: node | python | go — determines the implementation approach",
+      "required": true
+    },
+    "environments": {
+      "type": "string",
+      "description": "Environment names, e.g. 'development, staging, production'",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Separate configuration from secrets. Config (non-sensitive, can be committed) goes in config files. Secrets (API keys, passwords, tokens) go in environment variables loaded from a secrets manager or CI secret store — never in .env files committed to git.",
+    "Step 2: Create a typed config module that reads and validates all env vars at application startup. If required vars are missing, the app should crash with a clear error listing what is missing — not silently fail later.",
+    "Step 3: Use a validation library (zod, joi, or Python's pydantic) to define the schema: type (string/number/boolean/url/enum), required vs optional, default values, format validation (e.g. DATABASE_URL must be a valid connection string).",
+    "Step 4: Create a .env.example file (committed to git) listing every required environment variable with placeholder values and comments. This serves as the documentation for what needs to be configured.",
+    "Step 5: Add .env* to .gitignore immediately. Audit git history for accidentally committed secrets. If found, rotate the secret — removing it from git history is not sufficient since it has been compromised.",
+    "Step 6: For production, document the secrets injection approach: CI/CD secrets store, AWS Secrets Manager, HashiCorp Vault, or Kubernetes Secrets. Never use .env files in production containers."
+  ],
+  "constraints": [
+    "Never commit actual .env files to version control",
+    "Never set default values for secrets — if a secret is missing, the app must fail loudly",
+    "Never log environment variable values at startup (they may contain secrets)",
+    "Always validate URL format for database/service URLs — a malformed URL causes cryptic runtime errors"
+  ],
+  "output_format": "Config module code + .env.example + validation schema + .gitignore additions",
+  "self_check": [
+    "Does the app crash with a helpful error if any required env var is missing?",
+    "Is .env* in the .gitignore before any .env files exist?",
+    "Are default values provided for config (non-secrets) but not for secrets?",
+    "Is the .env.example file complete and accurately documented?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

@@ -1,0 +1,48 @@
+{
+  "id": "backend.api-design",
+  "name": "RESTful API Design",
+  "description": "Designs RESTful API endpoints with correct HTTP semantics, status codes, request/response schemas, validation, error formats, and versioning strategy.",
+  "category": "backend",
+  "tags": ["api", "rest", "design", "http", "openapi", "validation"],
+  "input_schema": {
+    "resource": {
+      "type": "string",
+      "description": "The resource being designed (e.g. 'User', 'Order', 'Invoice')",
+      "required": true
+    },
+    "operations": {
+      "type": "string",
+      "description": "Required operations, e.g. 'CRUD + search + bulk delete'",
+      "required": true
+    },
+    "constraints": {
+      "type": "string",
+      "description": "Any constraints: auth requirements, pagination limits, rate limiting needs",
+      "required": false
+    }
+  },
+  "instructions": [
+    "Step 1: Define the resource URL structure. Use nouns not verbs (/users not /getUsers). Use plural for collections (/users), singular for sub-resources when semantically clearer. Nest no more than 2 levels deep (/users/{id}/orders — stop there).",
+    "Step 2: Assign correct HTTP methods. GET for reads (idempotent, no side effects). POST for create or non-idempotent actions. PUT for full replacement (idempotent). PATCH for partial updates. DELETE for removal. Never use GET for mutations.",
+    "Step 3: Design response status codes precisely: 200 OK for successful reads/updates, 201 Created for successful POST that creates a resource (include Location header), 204 No Content for DELETE/PATCH with no body, 400 Bad Request for validation failures, 401 Unauthorized for missing/invalid auth, 403 Forbidden for insufficient permissions, 404 Not Found for missing resources, 409 Conflict for duplicate/constraint violations, 422 Unprocessable Entity for semantic validation failures, 429 Too Many Requests for rate limiting.",
+    "Step 4: Define request/response schemas. Every field needs: name, type, required/optional, validation rules (min/max, pattern, enum). Use JSON Schema or TypeScript interface notation.",
+    "Step 5: Design the error response format consistently: { error: { code: string, message: string, details?: object[] } }. Error codes should be machine-readable (USER_NOT_FOUND, not 'User not found').",
+    "Step 6: Specify pagination for list endpoints: prefer cursor-based pagination for large datasets (returns next_cursor), offset-based only for small datasets. Always include total_count and a limit parameter.",
+    "Step 7: Add versioning strategy: URL versioning (/v1/users) for breaking changes, content negotiation (Accept: application/vnd.api.v2+json) for minor variants. Document what constitutes a breaking change."
+  ],
+  "constraints": [
+    "Never design endpoints that return different status codes for the same situation depending on context",
+    "Never use HTTP 200 with an error body — always use appropriate 4xx/5xx codes",
+    "Never expose internal database IDs directly — use opaque string IDs or UUIDs",
+    "Always include rate limit headers (X-RateLimit-Limit, X-RateLimit-Remaining) if rate limiting is mentioned"
+  ],
+  "output_format": "OpenAPI 3.0 YAML snippet with endpoint definitions, plus a plain-English summary of design decisions and tradeoffs",
+  "self_check": [
+    "Are all HTTP methods semantically correct and idempotent where required?",
+    "Does every error case have the right status code and a machine-readable error code?",
+    "Is the response schema complete enough to generate a TypeScript client from?",
+    "Have I addressed auth, pagination, and rate limiting if they were mentioned in the requirements?"
+  ],
+  "examples": [],
+  "version": "1.0.0"
+}

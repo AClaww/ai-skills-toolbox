@@ -2,6 +2,10 @@
 
 > **The reliability layer for AI coding.** A universal, installable library of AI "skills" (prompt playbooks + guardrails) that makes Claude, Cursor, and Gemini dramatically more predictable, honest, and useful. Think **npm for AI behavior**.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AClaww/ai-astra/main/docs/demo.svg" alt="Ai-Astra 60-second demo: npx init, astra list, astra run producing a structured XML prompt" width="820">
+</p>
+
 [![npm version](https://img.shields.io/npm/v/ai-astra)](https://npmjs.com/package/ai-astra)
 [![CI](https://github.com/AClaww/ai-astra/actions/workflows/ci.yml/badge.svg)](https://github.com/AClaww/ai-astra/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
